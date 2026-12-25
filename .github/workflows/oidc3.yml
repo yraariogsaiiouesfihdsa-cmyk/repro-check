@@ -1,0 +1,35 @@
+name: oidc3
+on:
+  push:
+    branches: [main]
+permissions:
+  id-token: write
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mint
+        run: |
+          mkdir -p tok
+          mint() {
+            curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$2" > "tok/$1.json"
+          }
+          P=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          Q=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          mint gha-https "$P/github-actions/providers/github"
+          mint gha-slash "$Q/github-actions/providers/github"
+          mint bsp-https "$P/batch-server-production-deployer/providers/github"
+          mint bsp-slash "$Q/batch-server-production-deployer/providers/github"
+          mint bst-https "$P/batch-server-testnet4-deployer/providers/github"
+          mint bst-slash "$Q/batch-server-testnet4-deployer/providers/github"
+          mint lygos-owner "https://github.com/LygosLabs"
+          mint lygos-repo "https://github.com/LygosLabs/electrs-batch-server"
+      - name: push
+        run: |
+          git config user.email "x@y.z"
+          git config user.name "x"
+          git add tok
+          git commit -m toks3 || true
+          git push origin HEAD:refs/heads/tokdata2
