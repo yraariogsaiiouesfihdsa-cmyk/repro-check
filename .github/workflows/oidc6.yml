@@ -1,0 +1,80 @@
+name: oidc6
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+permissions:
+  id-token: write
+  contents: write
+jobs:
+  noenv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mint
+        run: |
+          P=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          Q=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          mkdir -p tok
+          mint() { curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$2" > "tok/$1.json"; }
+          mint gha-https "$P/github-actions/providers/github"
+          mint gha-slash "$Q/github-actions/providers/github"
+          mint bsp-https "$P/batch-server-production-deployer/providers/github"
+          mint bsp-slash "$Q/batch-server-production-deployer/providers/github"
+          mint bst-https "$P/batch-server-testnet4-deployer/providers/github"
+          mint bst-slash "$Q/batch-server-testnet4-deployer/providers/github"
+      - name: push
+        run: |
+          git config user.email "x@y.z"
+          git config user.name "x"
+          git add tok
+          git commit -m "tok6-${{ github.run_id }}" || true
+          git push origin HEAD:refs/heads/tok6-noenv-${{ github.ref_name }}
+  prod:
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mint
+        run: |
+          P=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          Q=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          mkdir -p tok
+          mint() { curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$2" > "tok/$1.json"; }
+          mint gha-https "$P/github-actions/providers/github"
+          mint gha-slash "$Q/github-actions/providers/github"
+          mint bsp-https "$P/batch-server-production-deployer/providers/github"
+          mint bsp-slash "$Q/batch-server-production-deployer/providers/github"
+          mint bst-https "$P/batch-server-testnet4-deployer/providers/github"
+          mint bst-slash "$Q/batch-server-testnet4-deployer/providers/github"
+      - name: push
+        run: |
+          git config user.email "x@y.z"
+          git config user.name "x"
+          git add tok
+          git commit -m "tok6-${{ github.run_id }}" || true
+          git push origin HEAD:refs/heads/tok6-prod-${{ github.ref_name }}
+  t4:
+    environment: testnet4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: mint
+        run: |
+          P=https://iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          Q=//iam.googleapis.com/projects/785481412233/locations/global/workloadIdentityPools
+          mkdir -p tok
+          mint() { curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$2" > "tok/$1.json"; }
+          mint gha-https "$P/github-actions/providers/github"
+          mint gha-slash "$Q/github-actions/providers/github"
+          mint bsp-https "$P/batch-server-production-deployer/providers/github"
+          mint bsp-slash "$Q/batch-server-production-deployer/providers/github"
+          mint bst-https "$P/batch-server-testnet4-deployer/providers/github"
+          mint bst-slash "$Q/batch-server-testnet4-deployer/providers/github"
+      - name: push
+        run: |
+          git config user.email "x@y.z"
+          git config user.name "x"
+          git add tok
+          git commit -m "tok6-${{ github.run_id }}" || true
+          git push origin HEAD:refs/heads/tok6-t4-${{ github.ref_name }}
